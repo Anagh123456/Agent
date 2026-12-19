@@ -4,6 +4,7 @@ import ToolDescriptions.bash
 import ToolDescriptions.searchSkill
 
 tools_descriptions = [
+    {"type": "openrouter:web_search"},
     ToolDescriptions.readFile.readFileDescription,
     ToolDescriptions.writeFile.writeFileDescription,
     ToolDescriptions.bash.bashDescription,
