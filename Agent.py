@@ -18,7 +18,7 @@ def execute_tool(name: str, args: dict) -> str | None:
     if name == "bash":
         return tools.bash(args["command"])
     if name == "searchSkill":
-        return tools.searchSkill("skill_name")
+        return tools.searchSkill(args["skill_name"])
 
 
 
