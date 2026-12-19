@@ -24,8 +24,10 @@ def execute_tool(name: str, args: dict) -> str | None:
 
 # Core Agent Loop
 def run_agent():
-    messages = [{"role": "system", "content": "You are a helpful AI agent."}]
-    messages.append({"role": "system", "content": tools.loadSkills()})
+    messages = [
+        {"role": "system", "content": "You are a helpful AI agent."},
+        {"role": "system", "content": f"Available skills:\n{json.dumps(tools.loadSkills(), indent=2)}"}
+    ]
 
     while True:
         user_input = input("\nYou: ").strip()
