@@ -5,7 +5,6 @@ import subprocess
 #History init
 history = []
 
-
 def loadHist():
     if os.path.exists("history.json"):
         with open("history.json", "r", encoding = "utf-8") as file:
@@ -19,12 +18,14 @@ def dumpHist(contents: dict) -> None:
     with open("history.json", "w", encoding = "utf-8") as file:
        json.dump(history, file, indent = 4)
 
-
 def loadSkills(path: str = "skills.json") -> dict:
     if os.path.exists(path):
         with open(path, "r", encoding = "utf-8") as file:
             return json.load(file)
     return {}
+
+#Skill loading
+skills = loadSkills()
 
 def readFile(file_path: str) -> str:
         try:
@@ -67,3 +68,10 @@ def bash(command: list[str]) -> str:
         return f"Command not found: {command[0] if command else ''}"
     except subprocess.TimeoutExpired:
         return "Process timed out after 30 seconds."
+
+def searchSkill(skill_name: str) -> str:
+    if skill_name not in skills:
+        return f"Error: '{skill_name}' not found in skills."
+    return (f"Loaded skill '{skill_name}' \n "
+            f"Follow these instructions: \n {skills[skill_name]['instructions']}")
+
