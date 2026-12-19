@@ -3,7 +3,7 @@ from openai import OpenAI
 import tools
 import tools_descriptions
 
-API_KEY = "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"
+API_KEY = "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" #Dummy key, not security risk
 BASE_URL = "https://openrouter.ai/api/v1"
 MODEL = "nvidia/nemotron-3.5-super-vl:free"
 
