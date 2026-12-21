@@ -32,8 +32,8 @@ skills = loadSkills()
 
 def readFile(file_path: str) -> str:
         try:
-            with open(file_path, "r") as f:
-                return f.read()
+            with open(file_path, "r") as file:
+                return file.read()
 
         except FileNotFoundError:
             return "The file doesn't exist."
@@ -42,8 +42,8 @@ def readFile(file_path: str) -> str:
 
 def writeFile(file_path: str, content: str) -> str:
     try:
-        with open(file_path, "w", encoding = "utf-8") as f:
-            f.write(content)
+        with open(file_path, "w", encoding = "utf-8") as file:
+            file.write(content)
             return f"Successfully written to {file_path}"
     except FileNotFoundError:
         return "The file doesn't exist."
