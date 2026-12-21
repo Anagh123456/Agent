@@ -51,11 +51,12 @@ def bash(command: list[str]) -> str:
     try:
         result = subprocess.run(
             command,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=30,
+            shell = True,
+            capture_output = True,
+            text = True,
+            encoding = "utf-8",
+            errors = "replace",
+            timeout = 30,
         )
         output = (result.stdout + result.stderr).strip()
 
