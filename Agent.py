@@ -4,7 +4,7 @@ import tools
 import tools_descriptions
 import requests
 
-API_KEY = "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" #Dummy key, not security risk
+API_KEY = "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" #Dummy key, not security risk
 BASE_URL = "https://openrouter.ai/api/v1"
 MODEL = "nvidia/nemotron-3.5-super-vl:free"
 
@@ -16,7 +16,6 @@ MODEL = "nvidia/nemotron-3.5-super-vl:free"
 
 client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
-# Execute tools
 def execute_tool(name: str, args: dict) -> str | None:
     if name == "readFile":
         return tools.readFile(args["file_path"])
@@ -26,10 +25,13 @@ def execute_tool(name: str, args: dict) -> str | None:
         return tools.bash(args["command"])
     if name == "searchSkill":
         return tools.searchSkill(args["skill_name"])
+    if name == "webFetch":
+        return tools.webFetch(args["url"])
+    if name == "webSearch":
+        return tools.webSearch(args["query"], args["max_results"])
 
 
 
-# Core Agent Loop
 def run_agent():
     messages = [
         {"role": "system", "content": "You are a helpful AI agent."},

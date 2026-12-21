@@ -2,6 +2,8 @@ import ToolDescriptions.readFile
 import ToolDescriptions.writeFile
 import ToolDescriptions.bash
 import ToolDescriptions.searchSkill
+import ToolDescriptions.webSearch
+import ToolDescriptions.webFetch
 
 tools_descriptions = [
     ToolDescriptions.webSearch.webSearchDescription,

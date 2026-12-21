@@ -1,7 +1,7 @@
 import os
 import json
 import subprocess
-
+import requests
 import trafilatura
 from bs4 import BeautifulSoup
 from ddgs import DDGS
