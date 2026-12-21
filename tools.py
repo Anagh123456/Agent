@@ -1,11 +1,13 @@
 import os
 import json
 import subprocess
-import requests
+
+import trafilatura
+from bs4 import BeautifulSoup
+from ddgs import DDGS
 
 #History init
 history = []
-
 def loadHist():
     if os.path.exists("history.json"):
         with open("history.json", "r", encoding = "utf-8") as file:
@@ -78,35 +80,60 @@ def searchSkill(skill_name: str) -> str:
             f"Follow these instructions: \n {skills[skill_name]['instructions']}")
 
 def webFetch(url: str) -> str:
-    """Fetch the text content of a webpage."""
     try:
         headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
         }
         response = requests.get(url, headers=headers, timeout=15)
         response.raise_for_status()
-        
-        # Try to detect encoding
-        if response.encoding == 'ISO-8859-1':
-            response.encoding = response.apparent_encoding
-        
-        text = response.text
-        
-        # Basic HTML tag stripping for readability
-        import re
-        # Remove script and style elements
-        text = re.sub(r'<(script|style)[\s\S]*?</\1>', '', text, flags=re.IGNORECASE)
-        # Remove HTML tags
-        text = re.sub(r'<[^>]+>', ' ', text)
-        # Collapse whitespace
-        text = re.sub(r'\s+', ' ', text).strip()
-        
-        # Limit length to avoid overwhelming context
+
+        content_type = response.headers.get("Content-Type", "")
+        if not any(t in content_type for t in ("text", "json", "xml", "javascript")):
+            return f"Cannot read binary/non-text content ({content_type}) at {url}"
+
+        if "html" in content_type:
+            # Extract clean article/docs content as Markdown
+            extracted = trafilatura.extract(
+                response.text,
+                output_format="markdown",
+                include_links=True,
+                include_tables=True,
+            )
+            if extracted:
+                text = extracted
+            else:
+                # Fallback for non-article pages (e.g., index pages, simple apps)
+                soup = BeautifulSoup(response.text, "html.parser")
+                for tag in soup(["script", "style", "noscript", "svg", "nav", "footer"]):
+                    tag.decompose()
+                text = soup.get_text(separator="\n", strip=True)
+        else:
+            text = response.text
+
         if len(text) > 8000:
             text = text[:8000] + "\n\n...[content truncated]"
-        
-        return text
+
+        return text or "Page returned empty text content."
+
     except requests.exceptions.RequestException as e:
         return f"Error fetching {url}: {str(e)}"
     except Exception as e:
         return f"Error processing {url}: {str(e)}"
+
+
+def webSearch(query: str, max_results: int = 5) -> str:
+    try:
+        results = DDGS().text(query, max_results=max_results)
+        if not results:
+            return f"No search results found for: {query}"
+
+        formatted = []
+        for i, r in enumerate(results, 1):
+            title = r.get("title", "No title")
+            href = r.get("href", "")
+            body = r.get("body", "")
+            formatted.append(f"{i}. {title}\n   URL: {href}\n   Snippet: {body}")
+
+        return "\n\n".join(formatted)
+    except Exception as e:
+        return f"Search error: {str(e)}"

@@ -2,10 +2,17 @@ import json
 from openai import OpenAI
 import tools
 import tools_descriptions
+import requests
 
-API_KEY = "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" #Dummy key, not security risk
+API_KEY = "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" #Dummy key, not security risk
 BASE_URL = "https://openrouter.ai/api/v1"
 MODEL = "nvidia/nemotron-3.5-super-vl:free"
+
+# Switch from OpenRouter to local Ollama
+#API_KEY = "ollama"  # Required by the OpenAI SDK, though ignored by Ollama
+#BASE_URL = "http://localhost:11434/v1"
+#MODEL = "medgemma2:latest"  # Must support tool calling.
+
 
 client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
@@ -63,7 +70,7 @@ def run_agent():
                         "content": str(result),
                     }
                 )
-
+    tools.dumpHist(messages)
 
 
 if __name__ == "__main__":
