@@ -77,3 +77,36 @@ def searchSkill(skill_name: str) -> str:
     return (f"Loaded skill '{skill_name}' \n "
             f"Follow these instructions: \n {skills[skill_name]['instructions']}")
 
+def webFetch(url: str) -> str:
+    """Fetch the text content of a webpage."""
+    try:
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        }
+        response = requests.get(url, headers=headers, timeout=15)
+        response.raise_for_status()
+        
+        # Try to detect encoding
+        if response.encoding == 'ISO-8859-1':
+            response.encoding = response.apparent_encoding
+        
+        text = response.text
+        
+        # Basic HTML tag stripping for readability
+        import re
+        # Remove script and style elements
+        text = re.sub(r'<(script|style)[\s\S]*?</\1>', '', text, flags=re.IGNORECASE)
+        # Remove HTML tags
+        text = re.sub(r'<[^>]+>', ' ', text)
+        # Collapse whitespace
+        text = re.sub(r'\s+', ' ', text).strip()
+        
+        # Limit length to avoid overwhelming context
+        if len(text) > 8000:
+            text = text[:8000] + "\n\n...[content truncated]"
+        
+        return text
+    except requests.exceptions.RequestException as e:
+        return f"Error fetching {url}: {str(e)}"
+    except Exception as e:
+        return f"Error processing {url}: {str(e)}"
